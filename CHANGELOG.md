@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-02
+
+### Fixed
+
+- Fix model loads hanging forever when a request or parse fails. `ModelLoader` now settles the promise on every path, falls back to a plain fetch when `indexedDB` is unavailable, and rejects when the GLTF parser reports an error, while `GLTFLoader` catches the failure and logs it instead of leaving an unhandled rejection and a stuck loading state.
+- Fix the `<Scene>` `onFrame` prop being declared but never invoked; it now runs once per frame after the before-frame callbacks and before the scene is rendered, so parent updates land in the same frame.
+- Fix the optional Meshlet drawing pipeline import breaking application builds on three releases older than r187 by marking the specifier with `@vite-ignore`, so it falls back to the standard pipeline instead of failing the bundle.
+
 ## [0.9.0] - 2026-11-12
 
 ### Added
