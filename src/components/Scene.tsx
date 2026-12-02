@@ -73,6 +73,7 @@ const SceneComponent = ({
   axes,
   onCreated,
   onBeforeFrame,
+  onFrame,
   onAfterFrame,
   onClick,
   onHover,
@@ -222,6 +223,9 @@ const SceneComponent = ({
       currentControls = propControls || Controls(currentCamera, currentRenderer)
 
       const frame = (renderer: R3LRenderer, scene: THREE.Scene, components: SceneComponents) => {
+        // onFrame runs before the render callback so per-frame updates made by
+        // the parent (animation, transform sync, ...) are visible immediately.
+        onFrame?.(renderer, scene, components)
         callbackFrameRef.current(renderer, scene, components)
       }
 
