@@ -253,10 +253,15 @@ export default function fileLoader(
   onProgress?: (event: LoadEvent) => void
 ): Promise<ArrayBuffer> {
   return new Promise((resolve, reject) => {
-    if (!cache) {
-      fetchWithProgress(url, onProgress).then((data) => {
-        resolve(data)
-      })
+    // Every fetch branch must settle the outer promise: without the rejection
+    // handler a failed request keeps the model "loading" forever, which leaves
+    // loading overlays stuck and silently drops the model from the scene.
+    const loadFresh = () => {
+      fetchWithProgress(url, onProgress).then(resolve, reject)
+    }
+
+    if (!cache || typeof indexedDB === 'undefined') {
+      loadFresh()
       return
     }
     const key = btoa(url)
@@ -264,9 +269,7 @@ export default function fileLoader(
       onProgress?.({ type: 'cache', progress: 0 })
       const request = indexedDB.open(DB_NAME, 2)
       request.onerror = () => {
-        fetchWithProgress(url, onProgress).then((data) => {
-          resolve(data)
-        })
+        loadFresh()
       }
       request.onsuccess = () => {
         const db = request.result
@@ -301,13 +304,11 @@ export default function fileLoader(
               const writeObjectStore = writeTransaction.objectStore(OBJECT_STORE)
               writeObjectStore.put(data, key)
               resolve(data)
-            })
+            }, reject)
           }
         }
         getRequest.onerror = () => {
-          fetchWithProgress(url, onProgress).then((data) => {
-            resolve(data)
-          })
+          loadFresh()
         }
       }
       request.onupgradeneeded = () => {
@@ -404,15 +405,30 @@ export async function GLTFLoader(
   if (useDraco) {
     loader.setDRACOLoader(getDRACOLoader(dracoDecoderPath))
   }
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     onProgress?.({ type: 'parse', progress: 0 })
-    loader.parse(data, getResourcePath(url), (gltf) => {
-      const model = gltf.scene as THREE.Group
-      model.animations = gltf.animations as THREE.AnimationClip[]
-      normalizeMaterials(model)
-      onProgress?.({ type: 'parse', progress: 100 })
-      resolve(model)
-    })
+    // GLTFLoader reports every parse failure (invalid JSON, missing accessor,
+    // texture that cannot be decoded, ...) through `onError`. Omitting it made
+    // the promise stay pending forever, so the failure is turned into a
+    // rejection here as well.
+    loader.parse(
+      data,
+      getResourcePath(url),
+      (gltf) => {
+        const model = gltf.scene as THREE.Group
+        model.animations = gltf.animations as THREE.AnimationClip[]
+        normalizeMaterials(model)
+        onProgress?.({ type: 'parse', progress: 100 })
+        resolve(model)
+      },
+      (error) => {
+        reject(
+          error instanceof Error
+            ? error
+            : new Error(`Failed to parse model from ${url}: ${String(error)}`)
+        )
+      }
+    )
   })
 }
 

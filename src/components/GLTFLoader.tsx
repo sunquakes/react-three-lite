@@ -43,15 +43,21 @@ const GLTFLoader = ({
         return
       }
 
-      const model = await GLTFLoaderUtil(modelUrl, useDraco, dracoDecoderPath, cache, (event) =>
-        onProgress?.(event)
-      )
-      if (cancelled) return
+      try {
+        const model = await GLTFLoaderUtil(modelUrl, useDraco, dracoDecoderPath, cache, (event) =>
+          onProgress?.(event)
+        )
+        if (cancelled) return
 
-      model.scale.set(...scale)
-      scene.add(model)
-      modelRef.current = model
-      onLoaded?.(model)
+        model.scale.set(...scale)
+        scene.add(model)
+        modelRef.current = model
+        onLoaded?.(model)
+      } catch (error) {
+        // Surface the failure instead of leaving an unhandled rejection; the
+        // component simply keeps rendering the rest of the scene.
+        if (!cancelled) console.error(`GLTFLoader: failed to load ${modelUrl}`, error)
+      }
     }
     init()
 

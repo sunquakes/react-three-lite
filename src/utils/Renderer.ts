@@ -21,11 +21,14 @@ export type RendererType = 'webgpu' | 'webgl'
 function enableMeshletPipeline(renderer: R3LRenderer): void {
   // `drawingPipeline` only exists in three r186+, so it is accessed through a
   // structural type to stay compatible with the minimum supported version.
-  const target = renderer as R3LRenderer & { drawingPipeline?: unknown }
+  const target = renderer as unknown as { drawingPipeline?: unknown }
   // Captured before the async import resolves: if the caller replaced the
   // pipeline in the meantime (e.g. from onCreated), keep their choice.
   const standardPipeline = target.drawingPipeline
-  void import('three/addons/pipelines/MeshletDrawingPipeline.js')
+  // `@vite-ignore` keeps bundlers from resolving this optional module up front:
+  // on three < r187 the specifier does not exist, and a hard resolve error would
+  // break the whole app build instead of falling back to the standard pipeline.
+  void import(/* @vite-ignore */ 'three/addons/pipelines/MeshletDrawingPipeline.js')
     .then(({ MeshletDrawingPipeline }) => {
       if (target.drawingPipeline !== standardPipeline) return
 
