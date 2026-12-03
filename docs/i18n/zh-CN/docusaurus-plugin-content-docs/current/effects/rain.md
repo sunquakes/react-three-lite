@@ -150,6 +150,45 @@ import RainCollision from '@site/src/components/effects/RainCollision'
 
 设置 `splash={false}` 可以保留碰撞但不显示水花；通过 `splashColor`、`splashSize`、`splashDuration` 调整水花效果。
 
+## 开始与停止
+
+雨出现时会从无到有慢慢变大，也可以通过 `onReady` 暴露的命令式控制随时停下。`stop()` 让雨滴逐渐变少，`start()` 让它重新变多，`toggle()` 在两者之间切换。雨滴是一颗一颗出现和消失的，而不是整片同时变淡。两段渐变的快慢都可以配置：`startFadeDuration`（默认 `2` 秒）和 `stopFadeDuration`（默认 `2` 秒）。
+
+```tsx
+import { useRef } from 'react'
+import { Rain, Scene } from 'react-three-lite'
+import type { RainHandle } from 'react-three-lite'
+
+export default function App() {
+  const rainRef = useRef<RainHandle | null>(null)
+
+  return (
+    <>
+      <Scene bgColor="rgb(40, 42, 54)" style={{ width: '100%', height: '300px' }}>
+        <Rain
+          count={3000}
+          startFadeDuration={3}
+          stopFadeDuration={3}
+          onReady={(controls) => {
+            rainRef.current = controls
+          }}
+        />
+      </Scene>
+      <button onClick={() => rainRef.current?.toggle()}>停止下雨 / 继续下雨</button>
+    </>
+  )
+}
+```
+
+### 方法
+
+| 名称 | 参数 | 说明 |
+|------|------|------|
+| stop | () => void | 让雨滴逐渐变少直到完全停下 |
+| start | () => void | 让雨从无到有重新变大 |
+| toggle | () => void | 在停止和运行之间切换 |
+| stopped | boolean（只读） | 雨是否已停止且尚未重新开始 |
+
 ## 属性
 
 | 属性 | 类型 | 默认值 | 说明 |
@@ -162,6 +201,9 @@ import RainCollision from '@site/src/components/effects/RainCollision'
 | windX | number | 0.1 | X轴风力 |
 | windZ | number | 0 | Z轴风力 |
 | opacity | number | 0.8 | 雨滴不透明度 |
+| startFadeDuration | number | 2 | 雨开始下时从无到有变大所需的秒数 |
+| stopFadeDuration | number | 2 | 调用 `stop()` 后雨滴变少直到停下所需的秒数 |
+| onReady | (controls: RainHandle) => void | – | 接收 `stop()` / `start()` / `toggle()` 命令式控制 |
 | heightMap | string \| Texture | - | 雨滴碰撞的灰度高度图 |
 | heightMapSize | number | range | 高度图覆盖的世界范围 |
 | heightMapAmplitude | number | height * 0.4 | 高度图叠加的垂直高度 |

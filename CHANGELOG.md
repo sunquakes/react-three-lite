@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Added
+
+- Add gradual start and stop to `Rain`: the rain builds up from nothing when it appears, and `onReady` exposes `stop()`, `start()`, `toggle()` and a read-only `stopped` so it can thin out again. Drops appear and disappear one by one instead of the whole field dimming at once; `startFadeDuration` and `stopFadeDuration` set both ramp speeds in seconds, and the demo loops the start/stop cycle.
+- Add a manual snow stop to `Snow`: `onReady` exposes `stop()`, `start()`, `toggle()` and a read-only `stopped`, which thins the flakes out over `stopFadeDuration` seconds and then melts the accumulated layer over `meltDuration` seconds until nothing is left. The snowfall also eases in over the same duration on mount and restart, and accumulation only begins once the flakes have reached full density. Both durations are configurable, the demo loops the start/stop cycle on its own, and the bilingual docs show a manual button.
+
 ## [0.9.1] - 2026-12-02
 
 ### Fixed

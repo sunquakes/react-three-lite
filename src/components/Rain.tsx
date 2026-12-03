@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { NodeMaterial } from 'three/webgpu'
 import {
@@ -28,7 +28,7 @@ import type { Node } from 'three/webgpu'
 import { useScene } from '../context/SceneContext'
 import { RAIN_FALL_RATE, createFlatHeightMap, resolveRainGround } from '../utils/RainGround'
 
-interface RainProps {
+export interface RainProps {
   count?: number
   color?: string | number | THREE.Color
   speed?: number
@@ -37,6 +37,12 @@ interface RainProps {
   windX?: number
   windZ?: number
   opacity?: number
+  /** Seconds the rain needs to build up from nothing when it starts. Defaults to `2`. */
+  startFadeDuration?: number
+  /** Seconds the rain needs to thin out after `stop()`. Defaults to `2`. */
+  stopFadeDuration?: number
+  /** Receives the imperative controls for stopping and restarting the rain. */
+  onReady?: (controls: RainHandle) => void
   /** Grayscale height map (URL or texture) the drops collide with. */
   heightMap?: string | THREE.Texture
   /** World size covered by the height map, centred on the origin. */
@@ -54,6 +60,18 @@ interface RainProps {
   splashDuration?: number
 }
 
+/** Imperative controls exposed by `Rain` through `onReady`. */
+export interface RainHandle {
+  /** Thins the rain out until no drop is left. */
+  stop(): void
+  /** Builds the rain back up from nothing. */
+  start(): void
+  /** Switches between `stop()` and `start()`. */
+  toggle(): void
+  /** Whether the rain was stopped and has not been restarted yet. */
+  readonly stopped: boolean
+}
+
 const Rain = ({
   count = 4000,
   color = 0xb0c4de,
@@ -63,6 +81,9 @@ const Rain = ({
   windX = 0.1,
   windZ = 0,
   opacity = 0.8,
+  startFadeDuration = 2,
+  stopFadeDuration = 2,
+  onReady,
   heightMap,
   heightMapSize,
   heightMapAmplitude,
@@ -77,7 +98,36 @@ const Rain = ({
   const materialRef = useRef<NodeMaterial | null>(null)
   const geometryRef = useRef<THREE.BufferGeometry | null>(null)
   const timeUniformRef = useRef<ReturnType<typeof uniform> | null>(null)
+  const fadeUniformRef = useRef<ReturnType<typeof uniform> | null>(null)
   const animationIdRef = useRef<number | null>(null)
+  // Remaining drop fraction (`1` full rain, `0` fully stopped) and its
+  // requested target. The handle flips the target; the frame loop eases the
+  // current value towards it.
+  const fadeRef = useRef(0)
+  const targetFadeRef = useRef(1)
+  const onReadyRef = useRef(onReady)
+
+  useEffect(() => {
+    onReadyRef.current = onReady
+  })
+
+  const controls = useMemo<RainHandle>(
+    () => ({
+      stop: () => {
+        targetFadeRef.current = 0
+      },
+      start: () => {
+        targetFadeRef.current = 1
+      },
+      toggle: () => {
+        targetFadeRef.current = targetFadeRef.current > 0 ? 0 : 1
+      },
+      get stopped() {
+        return targetFadeRef.current === 0
+      }
+    }),
+    []
+  )
 
   useEffect(() => {
     const { scene, sceneComponents, renderer } = sceneContext
@@ -117,12 +167,17 @@ const Rain = ({
     const uvs = new Float32Array(count * 4 * 2)
     const initialPosArr = new Float32Array(count * 4 * 3)
     const speedArr = new Float32Array(count * 4)
+    // Per-drop stop threshold in `0..0.85`: as the remaining fraction drops
+    // below a drop's threshold it disappears, so stopping thins the rain out
+    // instead of dimming every drop at once.
+    const fadeArr = new Float32Array(count * 4)
 
     for (let i = 0; i < count; i++) {
       const x = (Math.random() - 0.5) * range
       const z = (Math.random() - 0.5) * range
       const y = Math.random()
       const particleSpeed = 0.5 + Math.random() * 0.5
+      const fadeThreshold = Math.random() * 0.85
 
       for (let j = 0; j < 4; j++) {
         const vIdx = i * 4 + j
@@ -138,6 +193,7 @@ const Rain = ({
         initialPosArr[vIdx * 3 + 1] = y
         initialPosArr[vIdx * 3 + 2] = z
         speedArr[vIdx] = particleSpeed
+        fadeArr[vIdx] = fadeThreshold
       }
     }
 
@@ -159,6 +215,7 @@ const Rain = ({
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
     geometry.setAttribute('aInitialPos', new THREE.Float32BufferAttribute(initialPosArr, 3))
     geometry.setAttribute('aSpeed', new THREE.Float32BufferAttribute(speedArr, 1))
+    geometry.setAttribute('aFade', new THREE.Float32BufferAttribute(fadeArr, 1))
     geometry.setIndex(new THREE.BufferAttribute(indices, 1))
     geometryRef.current = geometry
 
@@ -214,7 +271,11 @@ const Rain = ({
     const uMapSize = uniform(ground.mapSize)
     const uSplashWindow = uniform(ground.splashWindow)
     const uSplashSize = uniform(splashRadius)
+    // Remaining drop fraction; the frame loop eases it towards the requested
+    // target so rain builds up and thins out instead of popping on and off.
+    const uFade = uniform(fadeRef.current)
     timeUniformRef.current = uTime
+    fadeUniformRef.current = uFade
 
     const halfHeight = uHeightRange.mul(0.5)
 
@@ -268,6 +329,7 @@ const Rain = ({
     material.vertexNode = Fn(() => {
       const aInitialPos = attribute<'vec3'>('aInitialPos', 'vec3')
       const aSpeed = attribute<'float'>('aSpeed', 'float')
+      const aFade = attribute<'float'>('aFade', 'float')
 
       const { t, surfaceY, impact } = dropNodes(aInitialPos, aSpeed)
 
@@ -297,7 +359,10 @@ const Rain = ({
       // Fade in at the top of the volume and dissolve into the surface it hits
       const fadeIn = oneMinus(smoothstep(0.0, 0.05, t).mul(0.5))
       const fadeImpact = oneMinus(smoothstep(impact.sub(0.02), impact, t))
-      vAlpha.assign(fadeIn.mul(fadeImpact))
+      // Starting and stopping thin the field: each drop appears or vanishes
+      // once the remaining fraction crosses its own threshold.
+      const thinning = smoothstep(0.0, 0.12, uFade.sub(aFade))
+      vAlpha.assign(fadeIn.mul(fadeImpact).mul(thinning))
 
       return vec4(centerClip.x.add(offsetX), centerClip.y.add(offsetY), centerClip.z, centerClip.w)
     })()
@@ -341,6 +406,7 @@ const Rain = ({
       splashMaterial.vertexNode = Fn(() => {
         const aInitialPos = attribute<'vec3'>('aInitialPos', 'vec3')
         const aSpeed = attribute<'float'>('aSpeed', 'float')
+        const aFade = attribute<'float'>('aFade', 'float')
 
         const { t, surfaceY, impact, landX, landZ } = dropNodes(aInitialPos, aSpeed)
 
@@ -357,7 +423,9 @@ const Rain = ({
         const clip = cameraProjectionMatrix.mul(modelViewMatrix.mul(vec4(worldPos, 1.0)))
 
         const fade = oneMinus(progress)
-        vSplashFade.assign(fade.mul(fade))
+        // Ripples disappear together with the drop that caused them.
+        const thinning = smoothstep(0.0, 0.12, uFade.sub(aFade))
+        vSplashFade.assign(fade.mul(fade).mul(thinning))
         vSplashProgress.assign(progress)
 
         return clip
@@ -386,14 +454,44 @@ const Rain = ({
       scene.add(splashMesh)
     }
 
+    // Hand the imperative controls to the parent once the scene is ready.
+    onReadyRef.current?.(controls)
+
     // Use a dedicated requestAnimationFrame loop instead of addBeforeFrame to
     // avoid triggering the Scene's beforeFrameSetRef render path (which skips
     // renderer.clear() and background — problematic on WebGPU).
-    const animate = () => {
+    let lastTime = performance.now()
+    const animate = (now = performance.now()) => {
       const uTime = timeUniformRef.current
       if (uTime) {
         ;(uTime as { value: number }).value += 0.016 * speed
       }
+      // The fade runs in real seconds so the build-up and thin-out speeds do
+      // not depend on the falling speed or on the frame rate.
+      const delta = Math.min(Math.max((now - lastTime) / 1000, 0), 0.1)
+      lastTime = now
+
+      const target = targetFadeRef.current
+      let fade = fadeRef.current
+      // Ramping up uses `startFadeDuration`, ramping down `stopFadeDuration`.
+      const fadeStep = delta / Math.max(fade > target ? stopFadeDuration : startFadeDuration, 0.001)
+      if (fade > target) {
+        fade = Math.max(target, fade - fadeStep)
+      } else if (fade < target) {
+        fade = Math.min(target, fade + fadeStep)
+      }
+      fadeRef.current = fade
+      if (fadeUniformRef.current) {
+        ;(fadeUniformRef.current as { value: number }).value = fade
+      }
+      const visible = fade > 0
+      if (meshRef.current) {
+        meshRef.current.visible = visible
+      }
+      if (splashMesh) {
+        splashMesh.visible = visible
+      }
+
       animationIdRef.current = requestAnimationFrame(animate)
     }
     animationIdRef.current = requestAnimationFrame(animate)
@@ -420,6 +518,7 @@ const Rain = ({
       geometryRef.current = null
       materialRef.current = null
       timeUniformRef.current = null
+      fadeUniformRef.current = null
     }
   }, [
     sceneContext,
@@ -431,6 +530,8 @@ const Rain = ({
     windX,
     windZ,
     opacity,
+    startFadeDuration,
+    stopFadeDuration,
     heightMap,
     heightMapSize,
     heightMapAmplitude,
@@ -438,7 +539,8 @@ const Rain = ({
     splash,
     splashColor,
     splashSize,
-    splashDuration
+    splashDuration,
+    controls
   ])
 
   return null
