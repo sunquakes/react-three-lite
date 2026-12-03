@@ -20,10 +20,14 @@ Every example below can be viewed with either the **WebGPU** (default) or the **
     <Snow />
 
     ```tsx
+    import { useRef } from 'react'
     import { Scene, Snow } from 'react-three-lite'
+    import type { SnowHandle } from 'react-three-lite'
     import * as THREE from 'three'
 
     export default function App() {
+      const snowRef = useRef<SnowHandle | null>(null)
+
       const handleCreated = (scene: THREE.Scene) => {
         const ground = new THREE.Mesh(
           new THREE.PlaneGeometry(10, 10),
@@ -35,18 +39,24 @@ Every example below can be viewed with either the **WebGPU** (default) or the **
       }
 
       return (
-        <Scene bgColor="rgb(40, 42, 54)" style={{ width: '100%', height: '300px' }} onCreated={handleCreated}>
-          <Snow
-            count={2000}
-            speed={0.5}
-            color={0xffffff}
-            range={16}
-            height={14}
-            accumulate
-            accumulationThickness={0.12}
-            accumulationDuration={6}
-          />
-        </Scene>
+        <>
+          <Scene bgColor="rgb(40, 42, 54)" style={{ width: '100%', height: '300px' }} onCreated={handleCreated}>
+            <Snow
+              count={2000}
+              speed={0.5}
+              color={0xffffff}
+              range={16}
+              height={14}
+              accumulate
+              accumulationThickness={0.12}
+              accumulationDuration={6}
+              onReady={(controls) => {
+                snowRef.current = controls
+              }}
+            />
+          </Scene>
+          <button onClick={() => snowRef.current?.toggle()}>Stop snow / Restart snow</button>
+        </>
       )
     }
     ```
@@ -55,10 +65,14 @@ Every example below can be viewed with either the **WebGPU** (default) or the **
     <Snow rendererType="webgl" />
 
     ```tsx
+    import { useRef } from 'react'
     import { Scene, Snow } from 'react-three-lite'
+    import type { SnowHandle } from 'react-three-lite'
     import * as THREE from 'three'
 
     export default function App() {
+      const snowRef = useRef<SnowHandle | null>(null)
+
       const handleCreated = (scene: THREE.Scene) => {
         const ground = new THREE.Mesh(
           new THREE.PlaneGeometry(10, 10),
@@ -70,18 +84,29 @@ Every example below can be viewed with either the **WebGPU** (default) or the **
       }
 
       return (
-        <Scene bgColor="rgb(40, 42, 54)" rendererType="webgl" style={{ width: '100%', height: '300px' }} onCreated={handleCreated}>
-          <Snow
-            count={2000}
-            speed={0.5}
-            color={0xffffff}
-            range={16}
-            height={14}
-            accumulate
-            accumulationThickness={0.12}
-            accumulationDuration={6}
-          />
-        </Scene>
+        <>
+          <Scene
+            bgColor="rgb(40, 42, 54)"
+            rendererType="webgl"
+            style={{ width: '100%', height: '300px' }}
+            onCreated={handleCreated}
+          >
+            <Snow
+              count={2000}
+              speed={0.5}
+              color={0xffffff}
+              range={16}
+              height={14}
+              accumulate
+              accumulationThickness={0.12}
+              accumulationDuration={6}
+              onReady={(controls) => {
+                snowRef.current = controls
+              }}
+            />
+          </Scene>
+          <button onClick={() => snowRef.current?.toggle()}>Stop snow / Restart snow</button>
+        </>
       )
     }
     ```
@@ -90,11 +115,46 @@ Every example below can be viewed with either the **WebGPU** (default) or the **
 
 ## Accumulation
 
-Set `accumulate` to let the snow settle on the upward-facing surfaces of the scene. Every eligible mesh gets a snow shell that is pushed out along its normals, growing from flat tops down to steeper slopes until it reaches `accumulationThickness` after `accumulationDuration` seconds — the layer never melts, it stays at full thickness.
+Set `accumulate` to let the snow settle on the upward-facing surfaces of the scene. Every eligible mesh gets a snow shell that is pushed out along its normals, growing from flat tops down to steeper slopes until it reaches `accumulationThickness` after `accumulationDuration` seconds. The layer only starts building once the snowfall has reached full density.
 
 - All scene meshes are detected automatically, including models and tiles added later.
 - Pass `accumulationTargets` to restrict accumulation to specific objects.
 - Back-side (sky boxes), transparent, instanced and skinned meshes are skipped.
+
+## Stopping the snowfall
+
+`Snow` exposes imperative controls through `onReady`. `stop()` thins the snowfall out over `stopFadeDuration` seconds — each flake disappears in turn instead of the whole field dimming at once — and, once the last flake is gone, the accumulated layer melts over `meltDuration` seconds until nothing is left. `start()` brings the snowfall back at the same gradual pace, and only once it is back at full density does the layer start to regrow. `toggle()` switches between the two. The demo above loops this cycle automatically.
+
+```tsx
+import { useRef } from 'react'
+import { Scene, Snow } from 'react-three-lite'
+import type { SnowHandle } from 'react-three-lite'
+
+export default function App() {
+  const snowRef = useRef<SnowHandle | null>(null)
+
+  return (
+    <Scene bgColor="rgb(40, 42, 54)" style={{ width: '100%', height: '300px' }}>
+      <Snow
+        accumulate
+        onReady={(controls) => {
+          snowRef.current = controls
+        }}
+      />
+      <button onClick={() => snowRef.current?.toggle()}>Stop snow / Restart snow</button>
+    </Scene>
+  )
+}
+```
+
+### Methods
+
+| Name | Parameters | Description |
+|------|------------|-------------|
+| stop | () => void | Thins the flakes out and then melts the accumulated layer |
+| start | () => void | Resumes the snowfall and regrows the melted layer |
+| toggle | () => void | Switches between stopped and running |
+| stopped | boolean (read-only) | Whether the snowfall was stopped and has not been restarted |
 
 ## Props
 
@@ -115,3 +175,6 @@ Set `accumulate` to let the snow settle on the upward-facing surfaces of the sce
 | accumulationThickness | number | 0.1 | Maximum layer thickness in world units |
 | accumulationDuration | number | 6 | Seconds the layer needs to reach full thickness |
 | accumulationColor | string \| number \| Color | 0xffffff | Snow layer color |
+| stopFadeDuration | number | 3 | Seconds the flakes need to thin out after `stop()` or fill back in after `start()` |
+| meltDuration | number | 6 | Seconds the accumulated layer needs to melt after the snowfall stops |
+| onReady | (controls: SnowHandle) => void | – | Receives the imperative `stop()` / `start()` / `toggle()` controls |

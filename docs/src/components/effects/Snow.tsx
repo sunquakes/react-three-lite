@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { Scene, Snow } from 'react-three-lite'
-import type { SceneComponents } from 'react-three-lite'
+import type { SceneComponents, SnowHandle } from 'react-three-lite'
 
 interface SnowProps {
   rendererType?: 'webgpu' | 'webgl'
@@ -9,6 +9,7 @@ interface SnowProps {
 
 export default function SnowComponent({ rendererType }: SnowProps) {
   const objectsRef = useRef<THREE.Object3D[]>([])
+  const snowRef = useRef<SnowHandle | null>(null)
 
   const handleCreated = (scene: THREE.Scene, components: SceneComponents) => {
     const { camera } = components
@@ -47,9 +48,17 @@ export default function SnowComponent({ rendererType }: SnowProps) {
     objectsRef.current = [ground, rock, block, pillar]
   }
 
+  // Loop the start/stop cycle so the build-up, the settling layer and the melt
+  // are always visible: 3s fade-in, 6s of accumulation, 1s at full cover, then
+  // 3s fade-out, 6s of melting and 1s of bare ground before the next restart.
   // Cleanup on unmount
   useEffect(() => {
+    const timer = setInterval(() => {
+      snowRef.current?.toggle()
+    }, 10000)
+
     return () => {
+      clearInterval(timer)
       objectsRef.current.forEach((object) => {
         const mesh = object as THREE.Mesh
         mesh.geometry.dispose()
@@ -57,6 +66,7 @@ export default function SnowComponent({ rendererType }: SnowProps) {
         mesh.removeFromParent()
       })
       objectsRef.current = []
+      snowRef.current = null
     }
   }, [])
 
@@ -78,6 +88,9 @@ export default function SnowComponent({ rendererType }: SnowProps) {
         accumulate
         accumulationThickness={0.12}
         accumulationDuration={6}
+        onReady={(controls) => {
+          snowRef.current = controls
+        }}
       />
     </Scene>
   )

@@ -152,6 +152,8 @@ passing a prop to every effect.
 | HTML label anchored in 3D | `Popup` or `Callout` class |
 | Draggable object | `Movable` class |
 | Rain, snow, water, fog | `Rain`, `Snow`, `Water`, `WaterPool`, `HeightFog` components |
+| Stop snowfall / melt accumulation | `<Snow onReady={(controls) => (snow = controls)} />`, then `snow.stop()`, `snow.start()`, `snow.toggle()`, `snow.stopped` |
+| Start / stop rain gradually | `<Rain onReady={(controls) => (rain = controls)} />`, then `rain.stop()`, `rain.start()`, `rain.toggle()`, `rain.stopped`; ramp speeds are `startFadeDuration` / `stopFadeDuration` (seconds, default `2`) |
 | Sky and sun behind a scene | `SkyDome` class (added to the scene in `onCreated`, disposed on unmount) |
 | Irregular shoreline or lake shape | `<Water shape={[[x, z], ...]} />` (world units, convex, contains origin); `<WaterPool shape={...} />` uses the same outline format in normalized units |
 | Shared sun direction | `globalParameterBus.set('sunDirection', ...)` |

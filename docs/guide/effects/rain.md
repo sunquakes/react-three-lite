@@ -156,6 +156,45 @@ terrain displaced by the same image lines up exactly with the impacts.
 Set `splash={false}` to keep the collision but skip the ripples, and use
 `splashColor`, `splashSize` and `splashDuration` to tune them.
 
+## Starting and stopping
+
+Rain builds up from nothing when it appears, and can be stopped again through the imperative controls exposed by `onReady`. `stop()` thins the drops out, `start()` brings them back, and `toggle()` switches between the two. Drops appear and disappear one by one instead of the whole field dimming at once. Both ramp speeds are configurable: `startFadeDuration` (default `2`) and `stopFadeDuration` (default `2`) are measured in seconds.
+
+```tsx
+import { useRef } from 'react'
+import { Rain, Scene } from 'react-three-lite'
+import type { RainHandle } from 'react-three-lite'
+
+export default function App() {
+  const rainRef = useRef<RainHandle | null>(null)
+
+  return (
+    <>
+      <Scene bgColor="rgb(40, 42, 54)" style={{ width: '100%', height: '300px' }}>
+        <Rain
+          count={3000}
+          startFadeDuration={3}
+          stopFadeDuration={3}
+          onReady={(controls) => {
+            rainRef.current = controls
+          }}
+        />
+      </Scene>
+      <button onClick={() => rainRef.current?.toggle()}>Stop rain / Start rain</button>
+    </>
+  )
+}
+```
+
+### Methods
+
+| Name | Parameters | Description |
+|------|------------|-------------|
+| stop | () => void | Thins the rain out until no drop is left |
+| start | () => void | Builds the rain back up from nothing |
+| toggle | () => void | Switches between stopped and running |
+| stopped | boolean (read-only) | Whether the rain was stopped and has not been restarted |
+
 ## Props
 
 | Property | Type | Default | Description |
@@ -168,6 +207,9 @@ Set `splash={false}` to keep the collision but skip the ripples, and use
 | windX | number | 0.1 | Wind force on X axis |
 | windZ | number | 0 | Wind force on Z axis |
 | opacity | number | 0.8 | Raindrop opacity |
+| startFadeDuration | number | 2 | Seconds the rain needs to build up from nothing when it starts |
+| stopFadeDuration | number | 2 | Seconds the rain needs to thin out after `stop()` |
+| onReady | (controls: RainHandle) => void | – | Receives the imperative `stop()` / `start()` / `toggle()` controls |
 | heightMap | string \| Texture | - | Grayscale height map the drops collide with |
 | heightMapSize | number | range | World size covered by the height map |
 | heightMapAmplitude | number | height * 0.4 | Vertical extent added by the height map |

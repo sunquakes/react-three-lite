@@ -150,6 +150,8 @@ export type { GridHelperOptions } from './components/Scene'
 
 // types
 export type { SceneComponents, CallbackFrame, R3LRenderer } from './context/SceneContext'
+export type { RainProps, RainHandle } from './components/Rain'
+export type { SnowProps, SnowHandle } from './components/Snow'
 export type { RendererType } from './utils/Renderer'
 export type { LightGradientOptions, CalloutOptions, LineShape, BendAxis, LabelAnchor }
 export type { PickEvent, PickEventType, PickCallback, PickerOptions }
