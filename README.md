@@ -41,6 +41,7 @@ Visit [r3l.sunquakes.com](https://r3l.sunquakes.com).
 - **GlowSprite** — Camera-facing halo sprite with optional pulse
 - **NebulaGalaxy** — Particle nebula galaxy
 - **ForceShield** — Hexagonal energy shield with impact rings and a dissolve animation
+- **ScanReveal** — Sci-fi scan that turns a model into a clipped solid, point cloud and wireframe behind a moving plane
 - **Callout** — Leader line annotation with auto-anchor camera tracking
 - **Popup** — Interactive 3D popup dialogs
 - **Movable** — Draggable scene elements
@@ -48,7 +49,7 @@ Visit [r3l.sunquakes.com](https://r3l.sunquakes.com).
 - **ModelRotator** — Automatic model rotation utility
 - **Picker** — Hover and click picking for scene objects
 - **FitCamera** — Coordinate-system agnostic camera framing
-- **WaveCircleMesh / FlowLineMesh** — Custom visualization meshes
+- **WaveCircleMesh / FlowLineMesh** — Custom visualization meshes with runtime colour control
 - **GeoObject** — Anchors an `Object3D` at a geographic coordinate
 - **GeoJsonLayer** — Renders GeoJSON features as 3D geometry
 - **TileLayer** — XYZ / slippy-map raster tile layer

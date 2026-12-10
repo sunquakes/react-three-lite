@@ -3,19 +3,19 @@
     "message": "Next",
     "description": "The label for version current"
   },
-  "sidebar.guideSidebar.category.Model Loader": {
+  "sidebar.mainSidebar.category.Model Loader": {
     "message": "Model Loader",
     "description": "The label for category 'Model Loader' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Mesh": {
+  "sidebar.mainSidebar.category.Mesh": {
     "message": "Mesh",
     "description": "The label for category 'Mesh' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Effect": {
+  "sidebar.mainSidebar.category.Effect": {
     "message": "Effect",
     "description": "The label for category 'Effect' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.GIS": {
+  "sidebar.mainSidebar.category.GIS": {
     "message": "GIS",
     "description": "The label for category 'GIS' in sidebar 'guideSidebar'"
   },

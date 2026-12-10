@@ -90,7 +90,7 @@ Components: `Scene`, `Bloom`, `Rain`, `Snow`, `HeightFog`, `Water`,
 Classes: `SkyBox`, `Popup`, `Callout`, `Movable`, `Animation`,
 `ModelRotator`, `Picker`, `SweepLight`, `LightGradient`, `LightPillar`,
 `Fireworks`, `SkyDome`, `RadarSweep`, `SignalWave`, `GlowSprite`,
-`TextFireworks`, `NebulaGalaxy`, `ForceShield`, `WaveCircleMesh`,
+`TextFireworks`, `NebulaGalaxy`, `ForceShield`, `ScanReveal`, `WaveCircleMesh`,
 `FlowLineMesh`, `FitCamera`, `ParameterBus`.
 
 Functions: `GLTFLoaderAsync` / `FBXLoaderAsync` / `OBJLoaderAsync`,
@@ -158,7 +158,9 @@ passing a prop to every effect.
 | Irregular shoreline or lake shape | `<Water shape={[[x, z], ...]} />` (world units, convex, contains origin); `<WaterPool shape={...} />` uses the same outline format in normalized units |
 | Shared sun direction | `globalParameterBus.set('sunDirection', ...)` |
 | Glow / post-processing | `Bloom` component, `GlowSprite` class |
+| Recolour a flow line at runtime | `flowLine.setColor([r, g, b, a?], arrowColor?, duration?)` (0..1; alpha kept when omitted, arrow defaults to the line RGB, optional seconds ease the change, WebGPU sRGB correction stays internal) |
 | Sci-fi energy shield with impacts | `ForceShield` class (`hit()`, `setActive()`, `life`) |
+| Sci-fi scan that reveals a model as a point cloud | `ScanReveal` class (`setScan(progress)`, `setAutoScan(enabled)`) |
 | Maps and tiles | `GeoReference` + `TileLayer`, `GeoObject`, `GeoJsonLayer` |
 
 ## Look before you write

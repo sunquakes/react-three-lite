@@ -41,6 +41,7 @@
 - **GlowSprite** — 面向相机的光晕精灵，可自动脉动
 - **NebulaGalaxy** — 粒子星云星系
 - **ForceShield** — 六边形能量护盾，带命中扩散环与溶解动画
+- **ScanReveal** — 科幻扫描透视，把模型拆成裁剪实体、点云与线框层并随扫描平面推移
 - **Callout** — 引线注释，支持自动锚点跟随相机
 - **Popup** — 3D 交互弹窗
 - **Movable** — 可拖拽场景元素
@@ -48,7 +49,7 @@
 - **ModelRotator** — 模型自动旋转工具
 - **Picker** — 场景物体的悬停与点击拾取
 - **FitCamera** — 与坐标系无关的相机取景工具
-- **WaveCircleMesh / FlowLineMesh** — 自定义可视化网格
+- **WaveCircleMesh / FlowLineMesh** — 自定义可视化网格，支持运行时改色
 - **GeoObject** — 将 `Object3D` 锚定到地理坐标
 - **GeoJsonLayer** — 将 GeoJSON 要素渲染为 3D 几何体
 - **TileLayer** — XYZ / 瓦片地图栅格图层
