@@ -3,35 +3,43 @@
     "message": "Next",
     "description": "The label for version current"
   },
-  "sidebar.guideSidebar.category.Model Loader": {
+  "sidebar.mainSidebar.category.Model Loader": {
     "message": "模型加载器",
     "description": "The label for category 'Model Loader' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Mesh": {
-    "message": "网格",
-    "description": "The label for category 'Mesh' in sidebar 'guideSidebar'"
+  "sidebar.mainSidebar.category.Overlay": {
+    "message": "弹窗与标注",
+    "description": "The label for category 'Overlay' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Effect": {
+  "sidebar.mainSidebar.category.Interaction": {
+    "message": "交互",
+    "description": "The label for category 'Interaction' in sidebar 'guideSidebar'"
+  },
+  "sidebar.mainSidebar.category.Animation": {
+    "message": "动画",
+    "description": "The label for category 'Animation' in sidebar 'guideSidebar'"
+  },
+  "sidebar.mainSidebar.category.Effect": {
     "message": "效果",
     "description": "The label for category 'Effect' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Nature": {
+  "sidebar.mainSidebar.category.Nature": {
     "message": "自然",
     "description": "The label for category 'Nature' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Sky & Atmosphere": {
+  "sidebar.mainSidebar.category.Sky & Atmosphere": {
     "message": "天空与大气",
     "description": "The label for category 'Sky & Atmosphere' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Light": {
+  "sidebar.mainSidebar.category.Light": {
     "message": "光照",
     "description": "The label for category 'Light' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.Particles & Sprites": {
+  "sidebar.mainSidebar.category.Particles & Sprites": {
     "message": "粒子与精灵",
     "description": "The label for category 'Particles & Sprites' in sidebar 'guideSidebar'"
   },
-  "sidebar.guideSidebar.category.GIS": {
+  "sidebar.mainSidebar.category.GIS": {
     "message": "GIS",
     "description": "The label for category 'GIS' in sidebar 'guideSidebar'"
   },
@@ -178,5 +186,9 @@
   "sidebar.guideSidebar.doc.effects/force-shield": {
     "message": "能量护盾",
     "description": "The label for doc 'effects/force-shield' in sidebar 'guideSidebar'"
+  },
+  "sidebar.guideSidebar.doc.effects/scan-reveal": {
+    "message": "扫描透视",
+    "description": "The label for doc 'effects/scan-reveal' in sidebar 'guideSidebar'"
   }
 }

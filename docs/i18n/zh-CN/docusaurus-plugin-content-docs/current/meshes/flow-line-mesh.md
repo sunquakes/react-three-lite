@@ -253,3 +253,18 @@ import FlowLineMeshOptions from '@site/src/components/meshes/FlowLineMeshOptions
 |         | width         | number                           | 0.05                                         | `可选` 线的宽度。                                                               |
 |         | axis          | AxisType                         | AxisType.Z                                   | `可选` 线的朝向轴。`X`、`Y` 或 `Z`。                                            |
 |         | textureRepeat | number                           | 1                                            | `可选` 纹理重复次数。                                                           |
+
+## 方法
+
+| 方法     | 参数                                                                  | 返回值 | 描述                                                                                                                                                                       |
+| -------- | --------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| setColor | `color: [number, number, number, number?]`, `arrowColor?: [number, number, number]`, `duration?: number` | `this` | 运行时修改线的颜色，无需重建几何体或材质。省略 alpha 时保持当前透明度，`arrowColor` 默认跟随线的 RGB，WebGPU 的 sRGB 预校正由库内部处理，两种渲染后端传同样的颜色即可。`duration`（秒，默认 `0`）从当前颜色渐变到新颜色，动画由网格自身的帧循环驱动，可被下一次调用打断。 |
+
+```tsx
+// 保持当前透明度，箭头跟随线的颜色
+mesh.setColor([1, 0, 0, 0.85])
+
+// 0.6 秒内渐变到绿色
+mesh.setColor([0, 1, 0, 0.85], [0, 1, 0], 0.6)
+```
+

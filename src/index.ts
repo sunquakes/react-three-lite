@@ -30,6 +30,7 @@ import {
 
 import SweepLight from './utils/SweepLight'
 import ModelRotator from './utils/ModelRotator'
+import InstancePool from './utils/InstancePool'
 import Picker from './utils/Picker'
 import LightPillar from './utils/LightPillar'
 import Fireworks from './utils/Fireworks'
@@ -40,6 +41,7 @@ import GlowSprite from './utils/GlowSprite'
 import TextFireworks from './utils/TextFireworks'
 import NebulaGalaxy from './utils/NebulaGalaxy'
 import ForceShield from './utils/ForceShield'
+import ScanReveal from './utils/ScanReveal'
 import {
   fitCameraToBox,
   fitCameraToObject,
@@ -62,7 +64,14 @@ import type { GlowSpriteOptions } from './utils/GlowSprite'
 import type { TextFireworksOptions } from './utils/TextFireworks'
 import type { NebulaGalaxyOptions, GalaxyPalette } from './utils/NebulaGalaxy'
 import type { ForceShieldOptions } from './utils/ForceShield'
+import type { ScanRevealOptions } from './utils/ScanReveal'
 import type { CameraFitOptions } from './utils/CameraFit'
+import type {
+  Instance,
+  InstanceState,
+  InstanceTransform,
+  InstancePoolOptions
+} from './utils/InstancePool'
 
 // components
 export {
@@ -164,8 +173,10 @@ export type { GlowSpriteOptions }
 export type { TextFireworksOptions }
 export type { NebulaGalaxyOptions, GalaxyPalette }
 export type { ForceShieldOptions }
+export type { ScanRevealOptions }
 export type { CameraFitOptions }
 export type { FitCameraOptions } from './utils/FitCamera'
+export type { Instance, InstanceState, InstanceTransform, InstancePoolOptions }
 export type { GlobalParameters } from './utils/ParameterBus'
 
 // class
@@ -180,6 +191,7 @@ export {
   SweepLight,
   LightGradient,
   ModelRotator,
+  InstancePool,
   Picker,
   LightPillar,
   Fireworks,
@@ -190,6 +202,7 @@ export {
   TextFireworks,
   NebulaGalaxy,
   ForceShield,
+  ScanReveal,
   FitCamera
 }
 

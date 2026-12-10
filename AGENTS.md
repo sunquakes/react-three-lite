@@ -154,6 +154,7 @@ useEffect(() => {
 - Set camera position in `handleCreated`: `camera.position.set(0, 0, 4)`
 - Use `camera.lookAt(0, 0, 0)` to ensure proper orientation
 - **Default Scene background color: `bgColor="rgb(40, 42, 54)"`** — use this for all demo Scenes by default.
+- **Reuse the bundled demo models**: when a demo needs a 3D model, prefer the existing Perseverance Mars rover at `/models/perseverance-draco.glb` (Draco-compressed) over adding a new asset, and keep its NASA/JPL-Caltech credit in the docs. Only add a new model file when the effect genuinely cannot be demonstrated on the rover.
 - Set demo container style: `style={{ marginTop: '10px', marginBottom: '16px', width: '100%', height: '300px' }}`
 - Add cleanup in `useEffect` return function and set refs to `null`
 - Use `// Cleanup on unmount` comment before useEffect
